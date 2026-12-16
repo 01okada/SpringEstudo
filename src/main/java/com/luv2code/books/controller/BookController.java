@@ -1,5 +1,6 @@
 package com.luv2code.books.controller;
 
+import com.luv2code.books.Dto.BookRequest;
 import com.luv2code.books.entity.Book;
 import org.springframework.web.bind.annotation.*;
 
@@ -48,13 +49,15 @@ public class BookController {
                .orElse(null);
     }
     @PostMapping
-    public void createBook(@RequestBody Book newBook) {
-        boolean isNewBook = books.stream()
-                .noneMatch(book -> book.getTitle().equalsIgnoreCase(newBook.getTitle()));
-        if (isNewBook) {
-                    books.add(newBook);
-        }
+    public void createBook(@RequestBody BookRequest bookRequest) {
+       long id = books.isEmpty() ? 1 : books.get(books.size() - 1).getId() + 1;
+        Book book = convertToBook(id, bookRequest);
+
+        books.add(book);
+
     }
+
+
 
     @PutMapping("{id}")
     public void updateBook(@PathVariable long id, @RequestBody Book updatedBook){
@@ -70,6 +73,17 @@ public class BookController {
     public void deleteBook(@PathVariable long id){
         books.removeIf(book -> book.getId() == id);
     }
-}
+
+    private Book convertToBook(long id, BookRequest bookRequest){
+            return new Book(
+                    id,
+                    bookRequest.getTitle(),
+                    bookRequest.getAuthor(),
+                    bookRequest.getCategory(),
+                    bookRequest.getRating()
+            );
+        }
+    };
+
 
 

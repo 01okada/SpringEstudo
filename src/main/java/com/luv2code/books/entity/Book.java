@@ -1,5 +1,7 @@
 package com.luv2code.books.entity;
 
+import com.luv2code.books.Dto.BookRequest;
+
 public class Book {
 
     private long id;
@@ -56,4 +58,5 @@ public class Book {
     public void setCategory(String category) {
         this.category = category;
     }
+
 }
