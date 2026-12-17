@@ -1,6 +1,8 @@
 package com.luv2code.books.controller;
 
 import com.luv2code.books.Dto.BookRequest;
+import com.luv2code.books.Exception.BookErrorResponse;
+import com.luv2code.books.Exception.BookNotFoundException;
 import com.luv2code.books.entity.Book;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -8,6 +10,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Min;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.ArrayList;
@@ -55,7 +58,9 @@ public class BookController {
        return books.stream()
                .filter(book -> book.getId() == (id))
                .findFirst()
-               .orElse(null);
+               .orElseThrow(
+                       () -> new BookNotFoundException("Book not found " + id)
+               );
     }
 
     @Operation(summary = "Create a new book", description = "Add a new book to the list")
@@ -71,19 +76,28 @@ public class BookController {
     @Operation(summary = "Updated book", description = "Update details of an existing books")
     @PutMapping("{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void updateBook(@Parameter(description = "Id of the book to update")  @Valid @PathVariable @Min(value = 1) long id, @RequestBody BookRequest bookRequest){
+    public Book updateBook(@Parameter(description = "Id of the book to update")  @Valid @PathVariable @Min(value = 1) long id, @RequestBody BookRequest bookRequest){
         for (int i = 0; i < books.size(); i++ ){
             if(books.get(i).getId() == id){
                 Book updatedBook = convertToBook(id, bookRequest);
                 books.set(i, updatedBook);
-                return;
+                return updatedBook;
             }
         }
+        throw new BookNotFoundException("Book not found " + id);
     }
     @Operation(summary = "Delete a book", description = "Remove a book from the list")
     @DeleteMapping("{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void deleteBook(@Parameter(description = "Id of the book to delete")@PathVariable @Min(value = 1) long id){
+
+        books.stream()
+                .filter(book -> book.getId() == (id))
+                .findFirst()
+                .orElseThrow(
+                        () -> new BookNotFoundException("Book not found " + id)
+                );
+
         books.removeIf(book -> book.getId() == id);
     }
 
@@ -96,6 +110,17 @@ public class BookController {
                     bookRequest.getRating()
             );
         }
+
+        @ExceptionHandler
+        public ResponseEntity<BookErrorResponse> handleException(BookNotFoundException exc){
+            BookErrorResponse bookErrorResponse = new BookErrorResponse(
+                    HttpStatus.NOT_FOUND.value(),
+                    exc.getMessage(),
+                    System.currentTimeMillis()
+            );
+            return new ResponseEntity<>(bookErrorResponse, HttpStatus.NOT_FOUND);
+        }
+
     }
 
 
