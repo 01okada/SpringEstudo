@@ -4,6 +4,7 @@ import com.luv2code.books.Dto.BookRequest;
 import com.luv2code.books.entity.Book;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Min;
+import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.ArrayList;
@@ -31,7 +32,9 @@ public class BookController {
         ));
     }
 
+
     @GetMapping
+    @ResponseStatus(HttpStatus.OK)
     public List<Book> getBooks(@RequestParam(required = false) String category) {
         if (category == null) {
             return books;
@@ -44,6 +47,7 @@ public class BookController {
 
 
     @GetMapping("/{id}")
+    @ResponseStatus(HttpStatus.OK)
     public Book getBookById(@PathVariable @Min(value = 1) long id){
        return books.stream()
                .filter(book -> book.getId() == (id))
@@ -51,7 +55,9 @@ public class BookController {
                .orElse(null);
     }
 
+
     @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
     public void createBook( @Valid @RequestBody BookRequest bookRequest) {
        long id = books.isEmpty() ? 1 : books.get(books.size() - 1).getId() + 1;
         Book book = convertToBook(id, bookRequest);
@@ -61,6 +67,7 @@ public class BookController {
     }
 
     @PutMapping("{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
     public void updateBook( @Valid @PathVariable @Min(value = 1) long id, @RequestBody BookRequest bookRequest){
         for (int i = 0; i < books.size(); i++ ){
             if(books.get(i).getId() == id){
@@ -72,6 +79,7 @@ public class BookController {
     }
 
     @DeleteMapping("{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
     public void deleteBook(@PathVariable @Min(value = 1) long id){
         books.removeIf(book -> book.getId() == id);
     }
